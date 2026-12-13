@@ -80,9 +80,15 @@ function loadLevel(index, keepRun) {
   state.hintPath = [];
   state.autoPath = [];
   state.foldAnim = 0;
+  // Steps and folds are per-level counters: the HUD shows them for the
+  // current sheet and the par bonus in levelComplete() compares steps
+  // against this level's par. Resetting them only on a fresh run left
+  // them cumulative, so from level 2 on the par bonus was unreachable.
+  // The run totals (totalSteps/totalFolds, shown on the win screen)
+  // still accumulate across levels and restarts.
+  state.steps = 0;
+  state.folds = 0;
   if (!keepRun) {
-    state.steps = 0;
-    state.folds = 0;
     state.score = 0;
     state.totalSteps = 0;
     state.totalFolds = 0;
@@ -234,7 +240,27 @@ function clickMaze(mx, my) {
   const gx = Math.floor((mx - geo.x) / geo.cell);
   const gy = Math.floor((my - geo.y) / geo.cell);
   if (gx < 0 || gy < 0 || gx >= state.level.width || gy >= state.level.height) return;
-  if (!isWalkable(state.level, gx, gy, state.folded, state.stampsHeld)) return;
+  if (gx === state.pos.x && gy === state.pos.y) {
+    say('The crane is already perched there', 1600);
+    return;
+  }
+  if (!isWalkable(state.level, gx, gy, state.folded, state.stampsHeld)) {
+    // Mirror the keyboard feedback instead of swallowing the click:
+    // a silent no-op reads as a broken game, a named reason teaches
+    // the fold mechanic.
+    const ch = state.level.cells[gy][gx];
+    if (ch === 'E') {
+      say(`EXIT is sealed — collect ${state.level.stampsNeeded - state.stampsHeld} more ink stamp(s)`, 2400);
+      sound.locked();
+    } else if (ch === 'A' || ch === 'B') {
+      say(ch === 'A' ? 'Pink flap is shut — press F to unfold' : 'Blue fold cell is shut — press F to fold', 2400);
+      sound.bump();
+    } else {
+      say('Ink wall — the crane cannot perch there', 1800);
+      sound.bump();
+    }
+    return;
+  }
   const key = (x, y) => `${x},${y}`;
   const prev = new Map([[key(state.pos.x, state.pos.y), null]]);
   const queue = [{ ...state.pos }];
@@ -440,6 +466,10 @@ window.addEventListener('keydown', (event) => {
     event.preventDefault();
     state.autoPath = [];
     tryMove(...KEY_DIRS[key]);
+  } else if (event.repeat) {
+    // Holding F/H/R/M down must not machine-gun folds, drain hints or
+    // restart repeatedly; movement above still repeats on purpose.
+    return;
   } else if (key === 'f') toggleFold();
   else if (key === 'h') useHint();
   else if (key === 'r') restartLevel();
