@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperfold — Fold the Maze, Free the Crane</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #f3e8cf; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; overflow: hidden; }
+  #stage { position: relative; width: 1280px; height: 720px; flex: none; transform-origin: center center; }
+  canvas { display: block; width: 1280px; height: 720px; border-radius: 10px; box-shadow: 0 18px 50px rgba(29,42,82,.25); }
+  .controls { position: absolute; right: 28px; bottom: 22px; width: 356px; display: grid; grid-template-columns: 1.25fr 1fr 1.25fr 1fr; gap: 8px; }
+  .controls button {
+    font: 900 16px system-ui, sans-serif; padding: 15px 0; white-space: nowrap; border-radius: 12px; cursor: pointer;
+    border: 3px solid #1d2a52; background: #fffdf4; color: #1d2a52;
+  }
+  .controls button:hover { background: #ffe9a8; }
+  #foldBtn { background: #d63a2f; border-color: #d63a2f; color: #fff; font-size: 18px; }
+  #foldBtn:hover { background: #b92e24; }
+  .pad { position: absolute; right: 28px; bottom: 92px; width: 356px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pad button {
+    font: 900 22px system-ui, sans-serif; height: 46px; border-radius: 10px; cursor: pointer;
+    border: 3px solid #1d2a52; background: #fffdf4; color: #1d2a52;
+  }
+  .pad button:hover { background: #ffe9a8; }
+  .pad .blank { visibility: hidden; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div class="pad" id="pad">
+    <button data-dir="-1,0" aria-label="Move left">◀</button><button data-dir="0,-1" aria-label="Move up">▲</button><button data-dir="0,1" aria-label="Move down">▼</button><button data-dir="1,0" aria-label="Move right">▶</button>
+  </div>
+  <div class="controls">
+    <button id="foldBtn">FOLD (F)</button>
+    <button id="hintBtn">HINT (H)</button>
+    <button id="restartBtn">RESTART</button>
+    <button id="muteBtn">SOUND</button>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
